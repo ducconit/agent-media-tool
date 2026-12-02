@@ -37,7 +37,7 @@ Tool thiếu thì tự cài: `python3 scripts/ensure_tool.py <name>`. Helper **c
 | **WhisperX** | BSD-3 | Transcript word-level chính xác; cần torch | CLI/Python | ✅ nhưng nặng |
 | **Silero VAD** | MIT | Tìm đoạn có tiếng nói → cắt silence | Python | ✅ |
 | **Piper TTS** | MIT | Voiceover local | CLI | ✅ (tuỳ chọn) |
-| **demucs** (`htdemucs`) | MIT | Tách vocal / trống / bass / hoà âm → cover, karaoke, BGM ducking | Python (`scripts/stems.py`) | △ CPU chậm, ≈real-time khi có GPU |
+| **demucs** (`htdemucs`) | MIT | Tách vocal / trống / bass / hoà âm → cover, karaoke, BGM ducking | Python (`scripts/stems.py`) | △ CPU ≈0.8× realtime; chiếm ~5.4 GB trong `tools/venv`; cần `torchcodec` |
 | **numpy/ffmpeg beat** | BSD / LGPL | Beat detect → cắt clip theo nhịp (`scripts/beat_cut.py`) | Python | ✅ |
 | **WeftCut** | MIT (FFmpeg kèm LGPL/GPL) | Editor timeline + MCP + diff/approve | MCP + desktop app | ✅ (tuỳ chọn) |
 | **ImageMagick 7** (`magick`) | ImageMagick License | Resize, crop, text, overlay, watermark, batch | CLI + ImageMagick MCP | ✅ |

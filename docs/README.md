@@ -22,7 +22,7 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`../scripts/stems.py`](../scripts/stems.py) | Tách vocal / hoà âm bằng demucs (local, CPU được) |
 | [`../recipes.yml`](../recipes.yml) | **Route op → tool** (39 op, kèm `cmd` + `qc`) — đọc file này trước `STACK.md` |
 | [`../rules/`](../rules/) | Rule module ngắn theo chủ đề (load khi cần) |
-| [`../skills/`](../skills/) | SKILL.md portable cho agent |
+| [`../skills/`](../skills/) | SKILL.md portable: `job-graph`, `narration-script`, `beat-storyboard`, `defreckle`, `media-report`, `self-learning` |
 | [`../mcp/`](../mcp/) | Template server MCP + generator |
 
 Root `AGENTS.md` chỉ là entrypoint ngắn — agent phải đọc `docs/AGENTS.md`.

@@ -13,7 +13,7 @@ công cụ, rule, skill, cấu hình MCP, bộ nhớ và quy trình tự học �
 | Scripts | `scripts/` | Helper CLI: `memory`, `ensure_tool`, `image_qc`, `media_report`, `mcp_config`, `install_harness`, `beat_cut`, `stems` |
 | Recipes | `recipes.yml` | Route op → tool (`tools`, `cmd`, `qc`); đọc trước `STACK.md` để tiết kiệm token |
 | Rules | `rules/` | Module hành vi ngắn theo chủ đề: core / media / route / token-budget / reporting |
-| Skills | `skills/` | `SKILL.md` portable: `defreckle`, `media-report`, `self-learning`, `job-graph`; `install_harness.py` nối vào thư mục skills của từng harness |
+| Skills | `skills/` | `SKILL.md` portable: `defreckle`, `media-report`, `self-learning`, `job-graph`, `narration-script`, `beat-storyboard`; `install_harness.py` nối vào thư mục skills của từng harness |
 | MCP | `mcp/` | Template server + generator config theo client; placeholder `{{REPO_ROOT}}` |
 | Memory | `data/agent.db`, `db/schema.sql` | Project, asset, rule, experience, preference, run, QC |
 | Template | `templates/project/` | Skeleton copy sang project mới (brief, rules, retouch pipeline) |
