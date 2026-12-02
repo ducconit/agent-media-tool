@@ -1,0 +1,20 @@
+{
+  "_comment": "Template dùng chung. {{REPO_ROOT}} được thay bằng đường dẫn repo thật khi sinh config — KHÔNG lưu path máy vào git. Chỉ bật server tool đã cài (xem docs/INSTALL.md).",
+  "mcpServers": {
+    "kinocut": {
+      "command": "{{REPO_ROOT}}/tools/venv/bin/kino",
+      "args": ["--mcp"]
+    },
+    "imagemagick": {
+      "command": "node",
+      "args": ["{{REPO_ROOT}}/tools/src/imagemagick-mcp/dist/index.js"]
+    },
+    "comfyui": {
+      "command": "npx",
+      "args": ["-y", "comfyui-mcp"],
+      "env": {
+        "npm_config_cache": "{{REPO_ROOT}}/tools/cache/npm"
+      }
+    }
+  }
+}

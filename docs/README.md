@@ -4,6 +4,7 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 
 | File | Nội dung |
 |---|---|
+| [`VISION.md`](VISION.md) | Repo là harness studio: tool/rule/skill/MCP/memory, tự học, tiết kiệm token |
 | [`AGENTS.md`](AGENTS.md) | Hard rules cho mọi agent (OpenCode/Claude/Codex/Cursor/Antigravity/...) |
 | [`STACK.md`](STACK.md) | Tool, license, cách dùng, recipe, cái đã loại |
 | [`INSTALL.md`](INSTALL.md) | Cài mọi thứ vào `./tools`, không cài global |
@@ -14,6 +15,11 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`../scripts/ensure_tool.py`](../scripts/ensure_tool.py) | Tự cài tool thiếu vào `./tools` (check máy trước, GPU detect) |
 | [`../scripts/image_qc.py`](../scripts/image_qc.py) | QC ảnh bằng delta + halo (tránh assert sai) |
 | [`../templates/project/retouch.py`](../templates/project/retouch.py) | Pipeline xóa đốm nhỏ theo stage, dùng lại lesson |
+| [`../scripts/media_report.py`](../scripts/media_report.py) | Báo cáo HTML, tự mở browser trên CLI harness |
+| [`../scripts/mcp_config.py`](../scripts/mcp_config.py) | Sinh MCP config theo client từ `mcp/servers.json` |
+| [`../rules/`](../rules/) | Rule module ngắn theo chủ đề (load khi cần) |
+| [`../skills/`](../skills/) | SKILL.md portable cho agent |
+| [`../mcp/`](../mcp/) | Template server MCP + generator |
 
 Root `AGENTS.md` chỉ là entrypoint ngắn — agent phải đọc `docs/AGENTS.md`.
 
@@ -21,12 +27,15 @@ Root `AGENTS.md` chỉ là entrypoint ngắn — agent phải đọc `docs/AGENT
 
 ```text
 AGENTS.md  README.md          # entrypoint ngắn
-docs/                         # TOÀN BỘ tài liệu
+docs/                         # TOÀN BỘ tài liệu (VISION.md đọc đầu)
+rules/  skills/  mcp/          # rule modules, SKILL.md, template MCP
+templates/project/retouch.py   # pipeline dùng lại
 db/schema.sql
 scripts/memory.py
 scripts/ensure_tool.py        # auto-install tool thiếu
 scripts/image_qc.py           # QC ảnh delta + halo
-templates/project/retouch.py  # pipeline retouch dùng lại
+scripts/media_report.py       # HTML report, auto-open trên CLI
+scripts/mcp_config.py         # sinh MCP config theo client
 tools/                        # dependency (gitignore), source tools/env.sh
   env.sh  env.ps1  README.md
 data/agent.db                 # khởi tạo bằng init-db

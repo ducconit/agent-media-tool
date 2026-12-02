@@ -4,6 +4,8 @@ Applies to **OpenCode, Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Wind
 
 Root `AGENTS.md` is already injected by the harness — **do not re-read it**. Load docs lazily: `docs/STACK.md` when choosing a tool/recipe, `docs/LEARNING.md` before recording experience, `docs/INSTALL.md` **only** when `ensure_tool.py` reports a missing tool. `STACK.md` remains the source of truth for tools and recipes.
 
+This repo is a **harness studio**, not just a toolchain: `rules/` (short behavior modules), `skills/` (portable `SKILL.md`), `mcp/` (server templates + config generator), `scripts/` (helper CLI), `data/agent.db` (memory). Read `docs/VISION.md` once for the full map; load a `rules/<topic>.md` only when that topic applies.
+
 ---
 
 ## 0. Role & communication
@@ -16,6 +18,8 @@ Root `AGENTS.md` is already injected by the harness — **do not re-read it**. L
 - `projects/` is **gitignored** user data. Never delete it; only add missing files when registering a project.
 - **Portability:** use repo-relative paths; scripts derive `ROOT` from `__file__`. Never hardcode `/home/...`, `/media/...` or a username — this repo is used on many machines by many users.
 - A `projects/<slug>` folder may exist without a DB row. `run start` / `experience add` auto-register it; `doctor` lists orphans and `doctor --fix` registers them. No need to read `PROJECTS.md` just to register.
+- **Reporting:** when results are ready, run `python3 scripts/media_report.py ...` to write an HTML report (images/video/audio + QC table) and auto-open it on CLI harnesses. Desktop apps with image display may skip opening. Always include file paths in the reply. See `rules/reporting.md`, skill `media-report`.
+- **Token budget:** lazy docs, concise outputs; never dump file/JSON/image/base64 into chat; `recall ≤ 5`; reuse templates instead of rewriting scripts. See `rules/token-budget.md`.
 
 ---
 
@@ -85,7 +89,7 @@ Missing tool → `python3 scripts/ensure_tool.py <name>`. If it returns `needs_a
 5. **Render** — write to `out/work/` (or project-local equivalent). Keep intermediates as audit trail.
 6. **Inspect** — extract frames into `out/review/`, read them, check audio stats; use Kinocut QC / ImageMagick snapshot when available.
 7. **Fix & re-render** if inspection fails — change parameters, never repeat the identical failing call.
-8. **QC + report** — final in `out/final/`, receipt in `out/receipts/`, limitations, explicit human review request.
+8. **QC + report** — final in `out/final/`, receipt in `out/receipts/`, then `scripts/media_report.py` for a visual HTML report (auto-open on CLI). State limitations and ask explicitly for human review.
 
 ---
 
