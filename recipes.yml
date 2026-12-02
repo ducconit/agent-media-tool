@@ -53,6 +53,6 @@ ops:
 
   # ── Meta / review ────────────────────────────────────────────────────────────
   report.html:           { tools: [python], script: "scripts/media_report.py", cmd: "python3 scripts/media_report.py --title '{title}' --item {file}:{label} --qc {qc_json} --out {out_html}", note: "tự mở browser trên CLI harness" }
-  project.register:      { tools: [python], script: "scripts/memory.py", cmd: "python3 scripts/memory.py run start --project {slug} --job '{job}'" }
-  memory.recall:         { tools: [python], script: "scripts/memory.py", cmd: "python3 scripts/memory.py experience recall --project {slug} --limit 5" }
+  project.register:      { tools: [python], script: "scripts/memory.py", cmd: "python3 scripts/memory.py run start --project {slug} --request '{request}'" }
+  memory.recall:         { tools: [python], script: "scripts/memory.py", cmd: "python3 scripts/memory.py experience recall --query '{query}' --project {slug} --limit 5" }
   tool.ensure:           { tools: [python], script: "scripts/ensure_tool.py", cmd: "python3 scripts/ensure_tool.py --list" }
