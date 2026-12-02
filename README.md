@@ -31,7 +31,7 @@ Không cài gì ra global. Mọi thứ vào `./tools` (gitignored).
 ## 2. Cài đặt (5 bước)
 
 ```bash
-git clone <repo-url> agent-video-editor
+git clone git@github.com:ducconit/agent-media-tool.git agent-video-editor
 cd agent-video-editor
 
 # 1. môi trường: thêm ./tools vào PATH (bash/zsh)
@@ -64,7 +64,7 @@ python3 scripts/mcp_config.py --client claude-code      # in lệnh `claude mcp 
 
 ## 3. Prompt để agent tự setup repo này
 
-Copy nguyên khối dưới vào agent (OpenCode/Claude Code/Codex…). Thay `<repo-url>`.
+Copy nguyên khối dưới vào agent (OpenCode/Claude Code/Codex…). Repo: `git@github.com:ducconit/agent-media-tool.git`.
 
 ### 3.1. Setup lần đầu
 
@@ -72,7 +72,7 @@ Copy nguyên khối dưới vào agent (OpenCode/Claude Code/Codex…). Thay `<r
 Bạn sẽ dùng một "harness studio" cho công việc media (ảnh/video/âm thanh), local-first,
 không API key, không cloud credit.
 
-1) Clone <repo-url> vào máy rồi cd vào đó.
+1) Clone git@github.com:ducconit/agent-media-tool.git vào máy rồi cd vào đó.
 2) Đọc docs/VISION.md (1 lần) và docs/AGENTS.md để biết quy tắc bắt buộc. KHÔNG đọc hết docs/.
 3) Chạy: source tools/env.sh && python3 scripts/memory.py init-db && python3 scripts/memory.py doctor
 4) Chạy: python3 scripts/ensure_tool.py --list  → cho tôi biết máy có gì, có GPU không.
