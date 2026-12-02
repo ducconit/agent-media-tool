@@ -10,9 +10,10 @@ công cụ, rule, skill, cấu hình MCP, bộ nhớ và quy trình tự học �
 | Lớp | Vị trí | Vai trò |
 |---|---|---|
 | Tools | `tools/` | Dependency cài local (pip/npm/binary), không global; `env.sh` set PATH |
-| Scripts | `scripts/` | Helper CLI: `memory`, `ensure_tool`, `image_qc`, `media_report`, `mcp_config`, `install_harness` |
-| Rules | `rules/` | Module hành vi ngắn theo chủ đề: core / media / token-budget / reporting |
-| Skills | `skills/` | `SKILL.md` portable: `defreckle`, `media-report`, `self-learning`; `install_harness.py` nối vào thư mục skills của từng harness |
+| Scripts | `scripts/` | Helper CLI: `memory`, `ensure_tool`, `image_qc`, `media_report`, `mcp_config`, `install_harness`, `beat_cut`, `stems` |
+| Recipes | `recipes.yml` | Route op → tool (`tools`, `cmd`, `qc`); đọc trước `STACK.md` để tiết kiệm token |
+| Rules | `rules/` | Module hành vi ngắn theo chủ đề: core / media / route / token-budget / reporting |
+| Skills | `skills/` | `SKILL.md` portable: `defreckle`, `media-report`, `self-learning`, `job-graph`; `install_harness.py` nối vào thư mục skills của từng harness |
 | MCP | `mcp/` | Template server + generator config theo client; placeholder `{{REPO_ROOT}}` |
 | Memory | `data/agent.db`, `db/schema.sql` | Project, asset, rule, experience, preference, run, QC |
 | Template | `templates/project/` | Skeleton copy sang project mới (brief, rules, retouch pipeline) |
@@ -53,6 +54,7 @@ Không commit path máy/user. Tool thiếu tự cài vào `./tools` sau khi chec
 
 ## Thêm thành phần mới
 
+- Op mới cho `recipes.yml` khi gặp thao tác chưa có (kèm `cmd` + `qc`) — dạng promote rẻ nhất.
 - Skill mới: `skills/<name>/SKILL.md` (frontmatter `name`, `description`) → chạy
   `python3 scripts/install_harness.py --target <harness> --apply` để harness thấy ngay.
 - Rule mới: file ngắn trong `rules/`, link từ `docs/AGENTS.md`.

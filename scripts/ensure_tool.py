@@ -158,6 +158,17 @@ REGISTRY = {
         "policy": APPROVAL,
         "note": "Kéo torch (rất nặng). Ưu tiên whispercpp. Hỏi user trước.",
     },
+    "demucs": {
+        "check": ["tools/venv/bin/python -c 'import demucs'", "command -v demucs"],
+        "install": [
+            "test -x tools/venv/bin/python || python3 -m venv tools/venv",
+            "tools/venv/bin/python -m pip install 'demucs==4.0.1' soundfile",
+        ],
+        "verify": ["tools/venv/bin/python -c 'import demucs; print(demucs.__version__)'"],
+        "policy": APPROVAL,
+        "requires_gpu": False,
+        "note": "Tách vocal/hoà âm (htdemucs, MIT). Kéo torch ~800MB, CPU chạy được nhưng chậm hơn real-time. Hỏi user trước; đã có thì dùng scripts/stems.py.",
+    },
     # ---- GPU tier: chỉ dùng khi máy hỗ trợ ----
     "rembg": {
         "check": ["tools/venv/bin/python -c 'import rembg'"],

@@ -2,7 +2,7 @@
 
 Applies to **OpenCode, Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Windsurf, Cline**, and any other agent that reads `AGENTS.md`.
 
-Root `AGENTS.md` is already injected by the harness — **do not re-read it**. Load docs lazily: `docs/STACK.md` when choosing a tool/recipe, `docs/LEARNING.md` before recording experience, `docs/INSTALL.md` **only** when `ensure_tool.py` reports a missing tool. `STACK.md` remains the source of truth for tools and recipes.
+Root `AGENTS.md` is already injected by the harness — **do not re-read it**. Load docs lazily: `recipes.yml` first when you need a command (39 op, kèm `cmd` + `qc`), `docs/STACK.md` only when the recipe is not enough, `docs/LEARNING.md` before recording experience, `docs/INSTALL.md` **only** when `ensure_tool.py` reports a missing tool. `STACK.md` remains the source of truth for tools and recipes.
 
 This repo is a **harness studio**, not just a toolchain: `rules/` (short behavior modules), `skills/` (portable `SKILL.md`), `mcp/` (server templates + config generator), `scripts/` (helper CLI), `data/agent.db` (memory). Read `docs/VISION.md` once for the full map; load a `rules/<topic>.md` only when that topic applies. Skills must be wired into the harness once: `python3 scripts/install_harness.py --target <opencode|claude-code|agents> --apply` (dry-run by default) — see `docs/INSTALL.md` §7.1.
 
@@ -18,6 +18,7 @@ This repo is a **harness studio**, not just a toolchain: `rules/` (short behavio
 - `projects/` is **gitignored** user data. Never delete it; only add missing files when registering a project.
 - **Portability:** use repo-relative paths; scripts derive `ROOT` from `__file__`. Never hardcode `/home/...`, `/media/...` or a username — this repo is used on many machines by many users.
 - A `projects/<slug>` folder may exist without a DB row. `run start` / `experience add` auto-register it; `doctor` lists orphans and `doctor --fix` registers them. No need to read `PROJECTS.md` just to register.
+- **Routing:** pick the command from `recipes.yml` (39 op with `tools`/`cmd`/`qc`) before reading `docs/STACK.md`. If an op is missing, add an entry after the job. Multi-step jobs (≥3 steps) use skill `job-graph` to plan + self-judge before rendering. See `rules/route.md`.
 - **Reporting:** when results are ready, run `python3 scripts/media_report.py ...` to write an HTML report (images/video/audio + QC table) and auto-open it on CLI harnesses. Desktop apps with image display may skip opening. Always include file paths in the reply. See `rules/reporting.md`, skill `media-report`.
 - **Token budget:** lazy docs, concise outputs; never dump file/JSON/image/base64 into chat; `recall ≤ 5`; reuse templates instead of rewriting scripts. See `rules/token-budget.md`.
 

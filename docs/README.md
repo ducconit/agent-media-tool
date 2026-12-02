@@ -10,7 +10,6 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`INSTALL.md`](INSTALL.md) | Cài mọi thứ vào `./tools`, không cài global |
 | [`LEARNING.md`](LEARNING.md) | Vòng lặp tự cải thiện: experience → rule |
 | [`PROJECTS.md`](PROJECTS.md) | Cấu trúc project, assets, rules, kinh nghiệm |
-| [`research/videoagent-review.md`](research/videoagent-review.md) | Đánh giá HKUDS/VideoAgent: lấy gì, bỏ gì, thứ tự áp dụng |
 | [`../db/schema.sql`](../db/schema.sql) | Schema SQLite |
 | [`../scripts/memory.py`](../scripts/memory.py) | CLI thao tác bộ nhớ (stdlib, không dependency) |
 | [`../scripts/ensure_tool.py`](../scripts/ensure_tool.py) | Tự cài tool thiếu vào `./tools` (check máy trước, GPU detect) |
@@ -19,6 +18,9 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`../scripts/media_report.py`](../scripts/media_report.py) | Báo cáo HTML, tự mở browser trên CLI harness |
 | [`../scripts/mcp_config.py`](../scripts/mcp_config.py) | Sinh MCP config theo client từ `mcp/servers.json` |
 | [`../scripts/install_harness.py`](../scripts/install_harness.py) | Nối `skills/` vào thư mục skills của opencode / claude-code / agents (dry-run mặc định) |
+| [`../scripts/beat_cut.py`](../scripts/beat_cut.py) | Beat detect (numpy + ffmpeg) → `cut_plan` / cắt clip theo nhịp |
+| [`../scripts/stems.py`](../scripts/stems.py) | Tách vocal / hoà âm bằng demucs (local, CPU được) |
+| [`../recipes.yml`](../recipes.yml) | **Route op → tool** (39 op, kèm `cmd` + `qc`) — đọc file này trước `STACK.md` |
 | [`../rules/`](../rules/) | Rule module ngắn theo chủ đề (load khi cần) |
 | [`../skills/`](../skills/) | SKILL.md portable cho agent |
 | [`../mcp/`](../mcp/) | Template server MCP + generator |

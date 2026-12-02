@@ -1,0 +1,58 @@
+# recipes.yml — route thao tác → tool, để agent không phải đọc cả docs/STACK.md
+#
+# Cách dùng (agent): tìm op gần nhất → chạy `cmd`/`script` → QC → nếu op chưa có thì làm
+# xong rồi thêm entry mới vào đây (self-learning). Placeholder dùng {in} {out} {start} {end}.
+#
+# Nguồn ý tưởng taxonomy: intents.yml của HKUDS/VideoAgent (MIT) — đã viết lại cho tool
+# local của repo này (không có API cloud, không GPU bắt buộc).
+
+version: 1
+
+ops:
+
+  # ── Video ────────────────────────────────────────────────────────────────────
+  video.trim:            { tools: [ffmpeg], script: null, cmd: "ffmpeg -ss {start} -to {end} -i {in} -c copy {out}", qc: "ffprobe -show_entries format=duration" }
+  video.frame_accurate_cut: { tools: [ffmpeg, kinocut], script: null, cmd: "ffmpeg -ss {start} -to {end} -i {in} -c:v libx264 -crf 20 -c:a aac {out}", note: "dùng khi -c copy bị lệch keyframe" }
+  video.concat:          { tools: [ffmpeg], script: null, cmd: "ffmpeg -f concat -safe 0 -i list.txt -c copy {out}", note: "mọi input phải cùng codec/resolution" }
+  video.concat_reencode: { tools: [ffmpeg, kinocut], script: null, cmd: "ffmpeg -f concat -safe 0 -i list.txt -c:v libx264 -crf 20 -c:a aac {out}", qc: "ffprobe -v error -show_entries format=duration,size {out}; xem 1 frame ở out/review/" }
+  video.transcode: { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -c:v libx264 -crf 20 -preset medium -c:a aac -b:a 160k {out}", qc: "ffprobe -v error -show_entries format=duration,size {out}; xem 1 frame ở out/review/" }
+  video.social_vertical: { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -vf scale=-2:1920,crop=1080:1920 -c:a copy {out}", note: "9:16 cho Short/Reels" }
+  video.extract_frame: { tools: [ffmpeg], script: null, cmd: "ffmpeg -ss {start} -i {in} -frames:v 1 {out}", qc: "ffprobe -v error -show_entries format=duration,size {out}; xem 1 frame ở out/review/" }
+  video.burn_subtitle: { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -vf subtitles={srt} -c:a copy {out}", qc: "ffprobe -v error -show_entries format=duration,size {out}; xem 1 frame ở out/review/" }
+  video.beat_sync_cut:   { tools: [ffmpeg], script: "scripts/beat_cut.py", cmd: "python3 scripts/beat_cut.py --in {in} --media {media} --out {work}/beats.json --beats-per-cut {n} --cut-dir {out_dir} --execute", qc: "xem beats.json: bpm + cut_plan" }
+  video.contact_sheet: { tools: [ffmpeg, imagemagick], script: null, cmd: "ffmpeg -i {in} -vf fps=1/{step},scale=320:-1,tile=5x4 {out}", qc: "ffprobe -v error -show_entries format=duration,size {out}; xem 1 frame ở out/review/" }
+  video.motion_graphic:  { tools: [hyperframes], script: null, cmd: "hyperframes render {html} -o {out}", note: "HTML/CSS → MP4, deterministic" }
+  video.timeline_review: { tools: [weftcut], script: null, note: "desktop app, tuỳ chọn; không có thì review bằng contact sheet + frame" }
+  video.stems_separate:  { tools: [demucs], script: "scripts/stems.py", cmd: "python3 scripts/stems.py --in {in} --out-dir {out_dir} --stems vocals,no_vocals", note: "tách vocal/hoà âm: cover, karaoke, phụ đề có BGM" }
+
+  # ── Audio ────────────────────────────────────────────────────────────────────
+  audio.extract: { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -vn -c:a pcm_s16le {out}", qc: "ffmpeg -i {out} -af ebur128 -f null - (I hợp lý, không clip)" }
+  audio.loudnorm:        { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 {out}", note: "1-pass; đo thực tế lệch ±1.5 LU (test: -17.1 LUFS) — cần đúng thì dùng loudnorm_2pass" }
+  audio.loudnorm_2pass:  { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2> {work}/ln.json ; ffmpeg -i {in} -af loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={I}:measured_TP={TP}:measured_LRA={LRA}:measured_thresh={thresh}:offset={offset}:linear=true -ar 48000 {out}", note: "điền measured_* từ ln.json cho đúng -16 LUFS" }
+  audio.loudnorm_qc:     { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -af ebur128 -f null -", qc: "I≈-16 LUFS, TP ≤ -1" }
+  audio.silence_cut:     { tools: [ffmpeg, silero_vad], script: null, cmd: "python3 -c 'from silero_vad import ...'", note: "VAD chính xác hơn; fallback: silencedetect" }
+  audio.silence_detect: { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -af silencedetect=noise=-35dB:d=0.5 -f null -", qc: "ffmpeg -i {out} -af ebur128 -f null - (I hợp lý, không clip)" }
+  audio.mix_bgm:         { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {voice} -i {bgm} -filter_complex \"[1:a]volume=-18dB,aloop=loop=-1:size=2e9[b];[0:a][b]sidechaincompress=threshold=0.05:ratio=8[out]\" -map \"[out]\" {out}", note: "sidechain ducking — BGM tự nhỏ khi có tiếng nói" }
+  audio.resample: { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -ar 48000 {out}", qc: "ffmpeg -i {out} -af ebur128 -f null - (I hợp lý, không clip)" }
+  audio.to_wav: { tools: [ffmpeg], script: null, cmd: "ffmpeg -i {in} -acodec pcm_s16le -ar 16000 -ac 1 {out}", qc: "ffmpeg -i {out} -af ebur128 -f null - (I hợp lý, không clip)" }
+  audio.transcribe:      { tools: [whisper_cpp], script: null, cmd: "whisper-cli -m tools/models/ggml-base.bin -f {in} -osrt -of {out_stem}", note: "word-level: whisperx nếu máy đủ RAM" }
+  audio.beat_detect:     { tools: [ffmpeg], script: "scripts/beat_cut.py", cmd: "python3 scripts/beat_cut.py --in {in} --out {work}/beats.json --beats-per-cut 0", qc: "bpm hợp lý (60–180)" }
+  audio.tts:             { tools: [piper], script: null, cmd: "piper --model tools/models/{voice}.onnx -f {out} < {text_file}", note: "local, CPU" }
+  audio.energy_slice:    { tools: [ffmpeg], script: null, note: "cắt theo khoảng lặng/energy để ép độ dài khớp slot: librosa RMS hoặc silence_detect" }
+
+  # ── Image ────────────────────────────────────────────────────────────────────
+  image.resize: { tools: [imagemagick, libvips], script: null, cmd: "magick {in} -resize {w}x{h} -filter Lanczos {out}", qc: "magick identify {out}" }
+  image.crop: { tools: [imagemagick], script: null, cmd: "magick {in} -crop {w}x{h}+{x}+{y} +repage {out}", qc: "magick identify {out}" }
+  image.text_overlay: { tools: [imagemagick], script: null, cmd: "magick {in} -gravity south -pointsize {size} -annotate +0+40 '{text}' {out}", qc: "magick identify {out}" }
+  image.watermark: { tools: [imagemagick], script: null, cmd: "magick {in} {logo} -gravity southeast -geometry +24+24 -composite {out}", qc: "magick identify {out}" }
+  image.thumbnail: { tools: [libvips, imagemagick], script: null, cmd: "vipsthumbnail {in} -s 640 -o {out}", qc: "magick identify {out}" }
+  image.inpaint_small:   { tools: [opencv], script: "templates/project/retouch.py", cmd: "python3 retouch.py analyze|pass1|pass2|qc|finalize" , note: "xóa đốm nhỏ/tàn nhang; có QC delta+halo" }
+  image.remove_bg:       { tools: [rembg], script: null, cmd: "rembg i -m u2netp {in} {out}", note: "CPU: u2netp; GPU: birefnet tốt hơn" }
+  image.qc_delta:        { tools: [pillow, opencv], script: "scripts/image_qc.py", cmd: "python3 scripts/image_qc.py --before {in} --after {in2} --json {out}" }
+  image.svg_to_png: { tools: [imagemagick, inkscape], script: null, cmd: "magick -background none {in} -resize {w}x {out}", qc: "magick identify {out}" }
+
+  # ── Meta / review ────────────────────────────────────────────────────────────
+  report.html:           { tools: [python], script: "scripts/media_report.py", cmd: "python3 scripts/media_report.py --title '{title}' --item {file}:{label} --qc {qc_json} --out {out_html}", note: "tự mở browser trên CLI harness" }
+  project.register:      { tools: [python], script: "scripts/memory.py", cmd: "python3 scripts/memory.py run start --project {slug} --job '{job}'" }
+  memory.recall:         { tools: [python], script: "scripts/memory.py", cmd: "python3 scripts/memory.py experience recall --project {slug} --limit 5" }
+  tool.ensure:           { tools: [python], script: "scripts/ensure_tool.py", cmd: "python3 scripts/ensure_tool.py --list" }
