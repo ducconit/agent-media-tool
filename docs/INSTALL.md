@@ -273,24 +273,37 @@ python scripts/memory.py doctor
 
 ## 7.1. Cài studio (skills + MCP) vào harness
 
-`skills/` chỉ là file; mỗi harness đọc ở thư mục riêng. Script lo phần nối dây,
-mặc định **dry-run**, không ghi đè thư mục đã có sẵn (không phải symlink của repo).
+**Skills sống duy nhất ở `.agents/skills/`** (track trong git). Harness nào không đọc được chỗ
+này thì nhận **một symlink thư mục** — không copy, không sinh bản thứ hai:
 
-```bash
-python3 scripts/install_harness.py --list                      # skills tìm được
-python3 scripts/install_harness.py --target all                # xem trước
-python3 scripts/install_harness.py --target opencode --apply   # .opencode/skills/
-python3 scripts/install_harness.py --target claude-code --global --apply  # ~/.claude/skills/
+```
+.agents/skills/<name>/SKILL.md      ← nguồn duy nhất
+.claude/skills    -> ../.agents/skills      (Claude Code)
+.opencode/skills  -> ../.agents/skills      (OpenCode)
 ```
 
-| Target | Project-local | `--global` |
-|---|---|---|
-| `opencode` | `.opencode/skills/` | `~/.config/opencode/skills/` |
-| `claude-code` | `.claude/skills/` | `~/.claude/skills/` |
-| `agents` | `.agents/skills/` | `~/.agents/skills/` |
+Sửa 1 skill là mọi harness thấy ngay, không cần cài lại.
 
-`--mode copy` thay cho symlink nếu harness không theo symlink (Windows). Symlink
-vẫn trỏ về `skills/` của repo → sửa skill một lần, mọi harness thấy ngay.
+```bash
+python3 scripts/install_harness.py                  # xem trước (mặc định dry-run)
+python3 scripts/install_harness.py --apply          # tạo symlink trong repo
+python3 scripts/install_harness.py --check          # kiểm tra link gãy / thiếu
+python3 scripts/install_harness.py --target claude-code --apply
+python3 scripts/install_harness.py --global --apply # ~/.agents/skills -> repo, harness home -> hub
+```
+
+| Target | Project-local (trỏ về `.agents/skills`) | `--global` |
+|---|---|---|
+| `opencode` | `.opencode/skills` | `~/.config/opencode/skills` |
+| `claude-code` | `.claude/skills` | `~/.claude/skills` |
+| `agents` | chính là nguồn | `~/.agents/skills` → repo (hub cho mọi harness) |
+
+- `--mode copy` cho máy không theo symlink (Windows): copy thật vào thư mục harness; sửa skill thì
+  chạy lại lệnh.
+- `--force` khi cần thay symlink trỏ sai, hoặc thay thư mục cũ **chỉ chứa symlink của repo**
+  (trường hợp cài kiểu per-skill trước đây). Thư mục có skill lạ thì script báo `skip-real-dir`,
+  không xoá.
+- Sau khi harness thêm/bớt skill: `--check` trả `ok: false` khi link gãy.
 
 MCP: sinh config rồi trỏ harness vào file đó (không ghi vào config toàn cục của user).
 
@@ -299,10 +312,8 @@ python3 scripts/mcp_config.py --client opencode      # stdout JSON
 python3 scripts/mcp_config.py --client claude-code   # lệnh `claude mcp add ...`
 ```
 
-Các đường dẫn `.opencode/`, `.claude/`, `.agents/` đã gitignore — chúng là cấu hình
-của máy, không phải của repo.
-
----
+`.agents/*` (trừ `.agents/skills/`), `.opencode/`, `.claude/` đã gitignore — symlink là cấu hình
+của máy, skill mới là nội dung của repo.
 
 ## 8. Gỡ / cài lại
 

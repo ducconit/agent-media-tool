@@ -17,12 +17,12 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`../templates/project/retouch.py`](../templates/project/retouch.py) | Pipeline xóa đốm nhỏ theo stage, dùng lại lesson |
 | [`../scripts/media_report.py`](../scripts/media_report.py) | Báo cáo HTML, tự mở browser trên CLI harness |
 | [`../scripts/mcp_config.py`](../scripts/mcp_config.py) | Sinh MCP config theo client từ `mcp/servers.json` |
-| [`../scripts/install_harness.py`](../scripts/install_harness.py) | Nối `skills/` vào thư mục skills của opencode / claude-code / agents (dry-run mặc định) |
+| [`../scripts/install_harness.py`](../scripts/install_harness.py) | Symlink `.agents/skills` (nguồn duy nhất) sang `.claude/skills`, `.opencode/skills`; có `--check` (dry-run mặc định) |
 | [`../scripts/beat_cut.py`](../scripts/beat_cut.py) | Beat detect (numpy + ffmpeg) → `cut_plan` / cắt clip theo nhịp |
 | [`../scripts/stems.py`](../scripts/stems.py) | Tách vocal / hoà âm bằng demucs (local, CPU được) |
 | [`../recipes.yml`](../recipes.yml) | **Route op → tool** (39 op, kèm `cmd` + `qc`) — đọc file này trước `STACK.md` |
 | [`../rules/`](../rules/) | Rule module ngắn theo chủ đề (load khi cần) |
-| [`../skills/`](../skills/) | SKILL.md portable: `job-graph`, `narration-script`, `beat-storyboard`, `defreckle`, `media-report`, `self-learning` |
+| [`../.agents/skills/`](../.agents/skills/) | **Nguồn duy nhất** của skill: `job-graph`, `narration-script`, `beat-storyboard`, `defreckle`, `media-report`, `self-learning` |
 | [`../mcp/`](../mcp/) | Template server MCP + generator |
 
 Root `AGENTS.md` chỉ là entrypoint ngắn — agent phải đọc `docs/AGENTS.md`.
@@ -32,7 +32,7 @@ Root `AGENTS.md` chỉ là entrypoint ngắn — agent phải đọc `docs/AGENT
 ```text
 AGENTS.md  README.md          # entrypoint ngắn
 docs/                         # TOÀN BỘ tài liệu (VISION.md đọc đầu)
-rules/  skills/  mcp/          # rule modules, SKILL.md, template MCP
+rules/  .agents/skills/  mcp/  # rule modules, SKILL.md, template MCP
 templates/project/retouch.py   # pipeline dùng lại
 db/schema.sql
 scripts/memory.py

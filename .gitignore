@@ -26,7 +26,9 @@ data/*.db-shm
 !AGENTS.md
 !docs/AGENTS.md
 
-# Cấu hình harness được nối bởi scripts/install_harness.py — thuộc về máy, không commit
+# Skills: nguồn duy nhất là .agents/skills (tracked). Phần còn lại của .agents + symlink
+# của từng harness là cấu hình máy, không commit.
+.agents/*
+!.agents/skills/
 .opencode/
 .claude/
-.agents/

@@ -259,7 +259,7 @@ scripts/ensure_tool.py   # tự cài tool thiếu (check máy trước)
 scripts/image_qc.py  # QC ảnh delta + halo
 scripts/media_report.py  # HTML report + auto-open browser trên CLI
 scripts/mcp_config.py    # sinh MCP config theo client
-rules/ skills/ mcp/      # module rule, SKILL.md, template MCP
+rules/ .agents/skills/ mcp/   # module rule, SKILL.md, template MCP
 templates/project/   # skeleton copy sang project mới (gồm retouch.py + retouch.example.json)
 projects/            # GITIGNORED — dữ liệu của user
 out/{work,final,review,receipts}/   # job không thuộc project
@@ -285,7 +285,7 @@ Agent không được trả "xong" khi chưa inspect frame và chưa chạy QC (
 ## 8. Tham khảo
 
 - [`VISION.md`](VISION.md) · [`INSTALL.md`](INSTALL.md) · [`PROJECTS.md`](PROJECTS.md) · [`LEARNING.md`](LEARNING.md) · [`AGENTS.md`](AGENTS.md)
-- `../rules/`, `../skills/`, `../mcp/` — module hành vi, skill, template MCP của studio
+- `../rules/`, `../.agents/skills/` (nguồn duy nhất của skill), `../mcp/` — module hành vi, skill, template MCP của studio
 - Kinocut: https://kinocut.dev/llms.txt · https://github.com/KyaniteLabs/kinocut
 - HyperFrames: https://github.com/heygen-com/hyperframes · https://hyperframes.heygen.com
 - ImageMagick MCP: https://github.com/bthurlow/imagemagick-mcp
