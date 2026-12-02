@@ -25,3 +25,8 @@ data/*.db-shm
 # ~/.gitignore của máyignore AGENTS.md — override để track entrypoint của repo
 !AGENTS.md
 !docs/AGENTS.md
+
+# Cấu hình harness được nối bởi scripts/install_harness.py — thuộc về máy, không commit
+.opencode/
+.claude/
+.agents/

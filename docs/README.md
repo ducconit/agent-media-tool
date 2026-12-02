@@ -17,6 +17,7 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`../templates/project/retouch.py`](../templates/project/retouch.py) | Pipeline xóa đốm nhỏ theo stage, dùng lại lesson |
 | [`../scripts/media_report.py`](../scripts/media_report.py) | Báo cáo HTML, tự mở browser trên CLI harness |
 | [`../scripts/mcp_config.py`](../scripts/mcp_config.py) | Sinh MCP config theo client từ `mcp/servers.json` |
+| [`../scripts/install_harness.py`](../scripts/install_harness.py) | Nối `skills/` vào thư mục skills của opencode / claude-code / agents (dry-run mặc định) |
 | [`../rules/`](../rules/) | Rule module ngắn theo chủ đề (load khi cần) |
 | [`../skills/`](../skills/) | SKILL.md portable cho agent |
 | [`../mcp/`](../mcp/) | Template server MCP + generator |
@@ -36,6 +37,7 @@ scripts/ensure_tool.py        # auto-install tool thiếu
 scripts/image_qc.py           # QC ảnh delta + halo
 scripts/media_report.py       # HTML report, auto-open trên CLI
 scripts/mcp_config.py         # sinh MCP config theo client
+scripts/install_harness.py    # nối skills vào harness (dry-run mặc định)
 tools/                        # dependency (gitignore), source tools/env.sh
   env.sh  env.ps1  README.md
 data/agent.db                 # khởi tạo bằng init-db

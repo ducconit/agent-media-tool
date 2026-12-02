@@ -4,7 +4,7 @@ Applies to **OpenCode, Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Wind
 
 Root `AGENTS.md` is already injected by the harness — **do not re-read it**. Load docs lazily: `docs/STACK.md` when choosing a tool/recipe, `docs/LEARNING.md` before recording experience, `docs/INSTALL.md` **only** when `ensure_tool.py` reports a missing tool. `STACK.md` remains the source of truth for tools and recipes.
 
-This repo is a **harness studio**, not just a toolchain: `rules/` (short behavior modules), `skills/` (portable `SKILL.md`), `mcp/` (server templates + config generator), `scripts/` (helper CLI), `data/agent.db` (memory). Read `docs/VISION.md` once for the full map; load a `rules/<topic>.md` only when that topic applies.
+This repo is a **harness studio**, not just a toolchain: `rules/` (short behavior modules), `skills/` (portable `SKILL.md`), `mcp/` (server templates + config generator), `scripts/` (helper CLI), `data/agent.db` (memory). Read `docs/VISION.md` once for the full map; load a `rules/<topic>.md` only when that topic applies. Skills must be wired into the harness once: `python3 scripts/install_harness.py --target <opencode|claude-code|agents> --apply` (dry-run by default) — see `docs/INSTALL.md` §7.1.
 
 ---
 

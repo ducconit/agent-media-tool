@@ -271,11 +271,46 @@ python scripts/memory.py doctor
 
 ---
 
+## 7.1. Cài studio (skills + MCP) vào harness
+
+`skills/` chỉ là file; mỗi harness đọc ở thư mục riêng. Script lo phần nối dây,
+mặc định **dry-run**, không ghi đè thư mục đã có sẵn (không phải symlink của repo).
+
+```bash
+python3 scripts/install_harness.py --list                      # skills tìm được
+python3 scripts/install_harness.py --target all                # xem trước
+python3 scripts/install_harness.py --target opencode --apply   # .opencode/skills/
+python3 scripts/install_harness.py --target claude-code --global --apply  # ~/.claude/skills/
+```
+
+| Target | Project-local | `--global` |
+|---|---|---|
+| `opencode` | `.opencode/skills/` | `~/.config/opencode/skills/` |
+| `claude-code` | `.claude/skills/` | `~/.claude/skills/` |
+| `agents` | `.agents/skills/` | `~/.agents/skills/` |
+
+`--mode copy` thay cho symlink nếu harness không theo symlink (Windows). Symlink
+vẫn trỏ về `skills/` của repo → sửa skill một lần, mọi harness thấy ngay.
+
+MCP: sinh config rồi trỏ harness vào file đó (không ghi vào config toàn cục của user).
+
+```bash
+python3 scripts/mcp_config.py --client opencode      # stdout JSON
+python3 scripts/mcp_config.py --client claude-code   # lệnh `claude mcp add ...`
+```
+
+Các đường dẫn `.opencode/`, `.claude/`, `.agents/` đã gitignore — chúng là cấu hình
+của máy, không phải của repo.
+
+---
+
 ## 8. Gỡ / cài lại
 
 ```bash
 rm -rf tools/venv tools/node tools/src tools/models tools/cache
 find tools/bin -mindepth 1 ! -name '.gitkeep' -delete
+# gỡ skills đã nối vào harness (chỉ xoá symlink trỏ về repo này)
+rm -f .opencode/skills/* .claude/skills/* .agents/skills/*
 ```
 
 Sau đó chạy lại §0. Không xoá `tools/env.sh`, `tools/env.ps1`, `tools/README.md`.
