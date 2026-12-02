@@ -10,6 +10,7 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`INSTALL.md`](INSTALL.md) | Cài mọi thứ vào `./tools`, không cài global |
 | [`LEARNING.md`](LEARNING.md) | Vòng lặp tự cải thiện: experience → rule |
 | [`PROJECTS.md`](PROJECTS.md) | Cấu trúc project, assets, rules, kinh nghiệm |
+| [`research/videoagent-review.md`](research/videoagent-review.md) | Đánh giá HKUDS/VideoAgent: lấy gì, bỏ gì, thứ tự áp dụng |
 | [`../db/schema.sql`](../db/schema.sql) | Schema SQLite |
 | [`../scripts/memory.py`](../scripts/memory.py) | CLI thao tác bộ nhớ (stdlib, không dependency) |
 | [`../scripts/ensure_tool.py`](../scripts/ensure_tool.py) | Tự cài tool thiếu vào `./tools` (check máy trước, GPU detect) |
