@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+
+# projects/ chứa dữ liệu của user — KHÔNG track
+projects/
+
+# tools/: chỉ track env + README, còn lại cài local
+tools/bin/*
+!tools/bin/.gitkeep
+tools/venv/
+tools/node/
+tools/src/
+tools/models/
+tools/cache/
+tools/*.log
+
+# output tạm / cache DB
+out/work/
+data/*.db-wal
+data/*.db-shm
+
+# ~/.gitignore của máyignore AGENTS.md — override để track entrypoint của repo
+!AGENTS.md
+!docs/AGENTS.md
