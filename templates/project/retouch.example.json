@@ -1,0 +1,19 @@
+{
+  "_note": "Copy thành retouch.json trong project, sửa source/ROI cho ảnh của bạn. Mọi path tương đối repo root.",
+  "source": "projects/<slug>/assets/raw/<image>.jpg",
+  "roi": [
+    { "kind": "ellipse", "center": [320, 258], "radii": [245, 105] }
+  ],
+  "exclude": [
+    { "kind": "ellipse", "center": [200, 205], "radii": [82, 50] }
+  ],
+  "max_y": 345,
+  "pass1": { "blackhat": 9, "diff": 6 },
+  "pass2": { "blackhat": 6, "diff": 4 },
+  "dilate": 3,
+  "radius": 3,
+  "zoom": 2,
+  "halo_px": 5,
+  "max_delta": 160,
+  "spot": { "threshold": 20, "min_area": 6, "max_ratio": 0.5 }
+}

@@ -2,7 +2,7 @@
 
 Applies to **OpenCode, Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Windsurf, Cline**, and any other agent that reads `AGENTS.md`.
 
-**Read `docs/STACK.md`, `docs/INSTALL.md` and `docs/LEARNING.md` first.** `STACK.md` is the source of truth for tools and recipes; this file defines behaviour.
+Root `AGENTS.md` is already injected by the harness — **do not re-read it**. Load docs lazily: `docs/STACK.md` when choosing a tool/recipe, `docs/LEARNING.md` before recording experience, `docs/INSTALL.md` **only** when `ensure_tool.py` reports a missing tool. `STACK.md` remains the source of truth for tools and recipes.
 
 ---
 
@@ -14,6 +14,8 @@ Applies to **OpenCode, Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Wind
 - **CPU-first, GPU when available.** GPU tools (ComfyUI/FLUX/SD, WAN/LTX, Real-ESRGAN, GFPGAN, BiRefNet) are allowed when the device supports them. Detect GPU first; still local models only.
 - **All tools are installed under `./tools`.** Run `source tools/env.sh` (Windows: `. .\tools\env.ps1`) at session start. Never `pip install`/`npm install -g`/`sudo` globally. Missing tool → `python3 scripts/ensure_tool.py <name>` (auto-install; asks only for `needs_approval`). See `docs/INSTALL.md`.
 - `projects/` is **gitignored** user data. Never delete it; only add missing files when registering a project.
+- **Portability:** use repo-relative paths; scripts derive `ROOT` from `__file__`. Never hardcode `/home/...`, `/media/...` or a username — this repo is used on many machines by many users.
+- A `projects/<slug>` folder may exist without a DB row. `run start` / `experience add` auto-register it; `doctor` lists orphans and `doctor --fix` registers them. No need to read `PROJECTS.md` just to register.
 
 ---
 
@@ -69,6 +71,7 @@ Missing tool → `python3 scripts/ensure_tool.py <name>`. If it returns `needs_a
 | Layered image edit (optional) | GIMP MCP, on a copy | Photoshop, unattended GIMP |
 | Remove small object / simple background | GPU: ComfyUI/FLUX inpainting, BiRefNet; CPU: `cv2.inpaint`, `cv2.grabCut`, FFmpeg `colorkey` | Paid removal APIs |
 | 2× upscale | GPU: Real-ESRGAN; CPU: Lanczos via `pyvips` / Pillow | Paid upscalers |
+| Defreckle / small dark spots | `templates/project/retouch.py` stages + `scripts/image_qc.py` | One-off scripts per pass, ad-hoc pixel asserts |
 | Generate/edit AI image or clip | GPU: ComfyUI + `comfyui-mcp`, WAN/LTX (local) | Cloud credit generators (Sora/Veo/Runway) |
 
 ---
@@ -110,6 +113,12 @@ hyperframes init project && cd project && hyperframes preview && hyperframes ren
 # Tool thiếu → tự cài về ./tools rồi dùng tiếp (không hỏi nếu status=installed)
 python3 scripts/ensure_tool.py kinocut
 python3 scripts/ensure_tool.py rembg      # GPU tuỳ thiết bị; CPU dùng u2netp
+
+# Image retouch + QC dùng delta (không assert màu tuyệt đối)
+python3 templates/project/retouch.py --config <project>/retouch.json --stage analyze
+python3 templates/project/retouch.py --config <project>/retouch.json --stage pass2
+python3 templates/project/retouch.py --config <project>/retouch.json --stage finalize --variant pass2-telea
+python3 scripts/image_qc.py --original in.jpg --result out.png --config <project>/out/work/qc-config.json
 ```
 
 ---
@@ -155,7 +164,7 @@ out/receipts/   JSON logs of what ran
 
 Deterministic names: `<source-stem>__<op>__<timestamp>.<ext>`. Do not modify `out/final/` without a new explicit request.
 
-State lives in `data/agent.db` via `python scripts/memory.py` (see `docs/LEARNING.md`). Never hand-edit the DB with raw SQL from a prompt. Project docs live in the gitignored `projects/<slug>/`.
+State lives in `data/agent.db` via `python scripts/memory.py` (see `docs/LEARNING.md`). Never hand-edit the DB with raw SQL from a prompt. Project docs live in the gitignored `projects/<slug>/`. QC definitions live in `scripts/image_qc.py` — do not invent ad-hoc asserts with absolute pixel bounds; use delta + halo.
 
 ---
 

@@ -11,7 +11,9 @@ Local, open-source media editing for AI agents. CPU-first, GPU when the device s
 | [`PROJECTS.md`](PROJECTS.md) | Cấu trúc project, assets, rules, kinh nghiệm |
 | [`../db/schema.sql`](../db/schema.sql) | Schema SQLite |
 | [`../scripts/memory.py`](../scripts/memory.py) | CLI thao tác bộ nhớ (stdlib, không dependency) |
-| [`../scripts/ensure_tool.py`](../scripts/ensure_tool.py) | Tự cài tool thiếu vào `./tools` (có policy + GPU detect) |
+| [`../scripts/ensure_tool.py`](../scripts/ensure_tool.py) | Tự cài tool thiếu vào `./tools` (check máy trước, GPU detect) |
+| [`../scripts/image_qc.py`](../scripts/image_qc.py) | QC ảnh bằng delta + halo (tránh assert sai) |
+| [`../templates/project/retouch.py`](../templates/project/retouch.py) | Pipeline xóa đốm nhỏ theo stage, dùng lại lesson |
 
 Root `AGENTS.md` chỉ là entrypoint ngắn — agent phải đọc `docs/AGENTS.md`.
 
@@ -23,6 +25,8 @@ docs/                         # TOÀN BỘ tài liệu
 db/schema.sql
 scripts/memory.py
 scripts/ensure_tool.py        # auto-install tool thiếu
+scripts/image_qc.py           # QC ảnh delta + halo
+templates/project/retouch.py  # pipeline retouch dùng lại
 tools/                        # dependency (gitignore), source tools/env.sh
   env.sh  env.ps1  README.md
 data/agent.db                 # khởi tạo bằng init-db

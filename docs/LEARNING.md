@@ -79,6 +79,12 @@ python scripts/memory.py experience promote <id> --scope project --project <slug
 python scripts/memory.py experience promote <id> --scope global
 ```
 
+**Promote dạng thứ 3 — template/code dùng lại:** khi lesson là một thủ thuật cụ thể
+(vd "defreckle bắt đầu `blackhat>=6`, `diff>=4`, inspect zoom 2× trước khi giao"),
+hãy nhập nó vào `templates/project/retouch.py` / `retouch.example.json` thay vì chỉ ghi text.
+Agent sau chạy `--stage pass2` là tự áp dụnglesson, không phải đọc lại experience.
+Cập nhật template khi lesson lặp ở **≥2 project khác nhau** — vẫn giữ experience gốc làm bằng chứng.
+
 ---
 
 ## 6. Thời điểm bắt buộc

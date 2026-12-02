@@ -7,6 +7,7 @@ Critical rules (full rationale in `docs/AGENTS.md`):
 - User writes Vietnamese → reply in Vietnamese.
 - Local-first, offline, free. **CPU-first, but GPU tools are allowed when the device supports them** — detect GPU before using them; local models only, no cloud credits.
 - Missing tool? Run `python3 scripts/ensure_tool.py <name>` — it checks the machine first (PATH/python/node) and only installs into `./tools` if truly absent; ask only on `needs_approval`.
+- Project folder without a DB row is auto-registered by `run start` / `experience add`; `doctor --fix` handles orphans. Use repo-relative paths, never machine-specific absolute paths.
 - Never overwrite source files; write new paths under `projects/<slug>/out/` or root `out/`.
 - Prefer typed tools (Kinocut / ImageMagick MCP) over raw FFmpeg.
 - Render → inspect frame → fix → re-render → QC → ask human review. Never ship unverified output.

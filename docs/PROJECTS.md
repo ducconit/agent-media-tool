@@ -39,7 +39,9 @@ python scripts/memory.py project list
 ```
 
 `add` copy `templates/project/` sang `projects/<slug>/`, điền `meta.json`, tạo row trong DB.
-`register` chỉ thêm file còn thiếu. Slug: chữ thường, số, `-`, `_` (2–64 ký tự).
+Template gồm `retouch.py` + `retouch.example.json` (copy thành `retouch.json` rồi sửa ROI/source).
+`register` chỉ thêm file còn thiếu. `run start` / `experience add` cũng tự register nếu thư mục đã có.
+Slug: chữ thường, số, `-`, `_` (2–64 ký tự).
 
 ## Quy tắc làm việc
 

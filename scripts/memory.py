@@ -19,7 +19,8 @@ Ví dụ:
   python scripts/memory.py experience list [--project launch-video]
   python scripts/memory.py preference set --key caption_style --value "..." [--context global]
   python scripts/memory.py preference list
-  python scripts/memory.py run start --project launch-video --request "..." [--plan file.json]
+  python scripts/memory.py run start --project launch-video --request "..."  # tự register nếu thư mục có sẵn
+  python scripts/memory.py doctor --fix       # tự đăng ký mọi project orphan
   python scripts/memory.py run event <run_id> --level error --tool ffmpeg --message "..."
   python scripts/memory.py run finish <run_id> --status done --final out/final/x.mp4 --receipt out/receipts/x.json
   python scripts/memory.py check add <run_id> --check loudness --passed|--failed --detail "..."
@@ -140,19 +141,8 @@ def cmd_project_add(args):
     emit({"ok": True, "id": slug, "path": str(dest.relative_to(ROOT))})
 
 
-def cmd_project_register(args):
-    """Đăng ký thư mục project đã tồn tại; không ghi đè file của user."""
-    slug = args.slug
-    if not SLUG_RE.match(slug):
-        fail("Slug không hợp lệ. Dùng chữ thường, số, '-' hoặc '_' (2-64 ký tự).")
-    dest = ROOT / "projects" / slug
-    if not dest.is_dir():
-        fail(f"Không tìm thấy thư mục project: {dest}")
-    con = require_db(args.db)
-    if con.execute("SELECT 1 FROM projects WHERE id = ?", (slug,)).fetchone():
-        fail(f"Project đã có trong DB: {slug}")
-    name = args.name or slug
-
+def fill_missing_template(dest, name):
+    """Copy file từ template còn thiếu; KHÔNG đụng vào file của user."""
     added = []
     if TEMPLATE.is_dir():
         for src in sorted(TEMPLATE.rglob("*")):
@@ -160,7 +150,7 @@ def cmd_project_register(args):
                 continue
             target = dest / src.relative_to(TEMPLATE)
             if target.exists():
-                continue                      # không đụng vào file đã có
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, target)
             if target.suffix == ".md":
@@ -172,13 +162,45 @@ def cmd_project_register(args):
 
     meta_path = dest / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-    meta.update({"id": slug, "name": name, "status": "active"})
+    meta.update({"id": dest.name, "name": name, "status": "active"})
     meta.setdefault("created_at", now())
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return added
 
+
+def ensure_project(con, slug):
+    """Tự đăng ký thư mục projects/<slug> nếu có nhưng DB chưa có row."""
+    if not slug or not SLUG_RE.match(slug):
+        return None
+    if con.execute("SELECT 1 FROM projects WHERE id = ?", (slug,)).fetchone():
+        return None
+    dest = ROOT / "projects" / slug
+    if not dest.is_dir():
+        fail(f"Project '{slug}' không có thư mục — tạo bằng: python scripts/memory.py project add {slug}")
+    added = fill_missing_template(dest, slug)
     con.execute(
         "INSERT INTO projects (id, name, path, brief) VALUES (?,?,?,?)",
-        (slug, name, f"projects/{slug}", args.brief or ""),
+        (slug, slug, f"projects/{slug}", ""),
+    )
+    con.commit()
+    return added
+
+
+def cmd_project_register(args):
+    """Đăng ký thư mục project đã tồn tại; không ghi đè file của user."""
+    slug = args.slug
+    if not SLUG_RE.match(slug):
+        fail("Slug không hợp lệ. Dùng chữ thường, số, '-' hoặc '_' (2-64 ký tự).")
+    dest = ROOT / "projects" / slug
+    if not dest.is_dir():
+        fail(f"Không tìm thấy thư mục project: {dest}")
+    con = require_db(args.db)
+    if con.execute("SELECT 1 FROM projects WHERE id = ?", (slug,)).fetchone():
+        fail(f"Project đã có trong DB: {slug}")
+    added = fill_missing_template(dest, args.name or slug)
+    con.execute(
+        "INSERT INTO projects (id, name, path, brief) VALUES (?,?,?,?)",
+        (slug, args.name or slug, f"projects/{slug}", args.brief or ""),
     )
     con.commit()
     emit({"ok": True, "id": slug, "path": f"projects/{slug}", "added_files": added})
@@ -241,6 +263,7 @@ def cmd_rule_hit(args):
 # --------------------------------------------------------------------------
 def cmd_experience_add(args):
     con = require_db(args.db)
+    auto_registered = ensure_project(con, args.project)
     if args.project and not con.execute(
         "SELECT 1 FROM projects WHERE id=?", (args.project,)
     ).fetchone():
@@ -261,7 +284,8 @@ def cmd_experience_add(args):
             (confidence, severity, args.signal, dup["id"]),
         )
         con.commit()
-        emit({"ok": True, "duplicate": True, "id": dup["id"], "confidence": confidence})
+        emit({"ok": True, "duplicate": True, "id": dup["id"], "confidence": confidence,
+              "auto_registered": bool(auto_registered)})
         return
 
     cur = con.execute("""
@@ -272,7 +296,8 @@ def cmd_experience_add(args):
     """, (args.project, args.task, args.situation, args.action_text, args.outcome,
           args.signal or "", args.lesson, evidence, args.confidence, args.severity))
     con.commit()
-    emit({"ok": True, "duplicate": False, "id": cur.lastrowid})
+    emit({"ok": True, "duplicate": False, "id": cur.lastrowid,
+          "auto_registered": bool(auto_registered)})
 
 
 def cmd_experience_recall(args):
@@ -369,6 +394,7 @@ def cmd_preference_list(args):
 # --------------------------------------------------------------------------
 def cmd_run_start(args):
     con = require_db(args.db)
+    auto_registered = ensure_project(con, args.project)
     if args.project and not con.execute(
         "SELECT 1 FROM projects WHERE id=?", (args.project,)
     ).fetchone():
@@ -379,7 +405,7 @@ def cmd_run_start(args):
         (args.project, args.request, plan),
     )
     con.commit()
-    emit({"ok": True, "run_id": cur.lastrowid})
+    emit({"ok": True, "run_id": cur.lastrowid, "auto_registered": bool(auto_registered)})
 
 
 def cmd_run_event(args):
@@ -442,7 +468,27 @@ def cmd_doctor(args):
             issues.append(f"Project thiếu thư mục: {p['path']}")
     if not TEMPLATE.is_dir():
         issues.append(f"Thiếu template project: {TEMPLATE}")
-    emit({"ok": not issues, "db": str(args.db), "issues": issues})
+
+    known = {r[0] for r in con.execute("SELECT id FROM projects").fetchall()}
+    projects_dir = ROOT / "projects"
+    orphans = sorted(
+        d.name for d in projects_dir.iterdir()
+        if d.is_dir() and SLUG_RE.match(d.name) and d.name not in known
+    ) if projects_dir.is_dir() else []
+    fixed = []
+    if args.fix:
+        for slug in orphans:
+            added = ensure_project(con, slug)
+            fixed.append({"slug": slug, "added_files": added or []})
+        orphans = []
+    emit({
+        "ok": not issues,
+        "db": str(args.db),
+        "issues": issues,
+        "orphan_projects": orphans,
+        "auto_registered": fixed,
+        "hint": "Chạy: python scripts/memory.py doctor --fix" if orphans else "",
+    })
 
 
 # --------------------------------------------------------------------------
@@ -569,7 +615,9 @@ def build_parser():
     pa.set_defaults(func=cmd_check_add)
 
     sub.add_parser("stats", parents=[common_sub]).set_defaults(func=cmd_stats)
-    sub.add_parser("doctor", parents=[common_sub]).set_defaults(func=cmd_doctor)
+    pa = sub.add_parser("doctor", parents=[common_sub], help="Kiểm tra DB + project orphan")
+    pa.add_argument("--fix", action="store_true", help="Tự đăng ký project có thư mục nhưng thiếu row")
+    pa.set_defaults(func=cmd_doctor)
     return parser
 
 

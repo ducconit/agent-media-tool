@@ -45,6 +45,8 @@ Tool thiếu thì tự cài: `python3 scripts/ensure_tool.py <name>`. Helper **c
 | **ComfyUI + comfyui-mcp** | GPL-3.0 / MIT | Sinh & sửa ảnh/video local: inpaint, outpaint, img2img, ControlNet, WAN/LTX | MCP + UI | ❌ cần GPU |
 | **rembg / BiRefNet** | MIT | Xoá nền, matting | CLI / Python | △ CPU (`u2netp`) / GPU tốt hơn |
 | **Real-ESRGAN / GFPGAN** | BSD-3 / Apache-2.0 | Upscale 2–4×, phục hồi mặt | CLI / Python | ❌ cần GPU (CPU rất chậm) |
+| **`scripts/image_qc.py`** | repo script | QC ảnh bằng **delta** + halo, đếm đốm (cv2 tuỳ chọn) | CLI JSON | ✅ |
+| **`templates/project/retouch.py`** | repo template | Pipeline xóa đốm nhỏ theo stage, nhúng lesson đã học | CLI JSON | ✅ |
 
 Cài đặt chi tiết từng cái: [`INSTALL.md`](INSTALL.md).
 
@@ -193,6 +195,23 @@ ffmpeg -i in.mp4 -vf "colorkey=0x00FF00:0.35:0.12" -c:a copy out/work/keyed.mp4
 # nền phức tạp hơn: cv2.grabCut (xem snippet ở trên)
 ```
 
+### Recipe D — xoá tàn nhang / đốm tối nhỏ (pipeline dùng lại)
+
+```bash
+cp templates/project/retouch.example.json projects/<slug>/retouch.json
+# sửa "source" + ROI + exclude cho ảnh của bạn
+python3 templates/project/retouch.py --config projects/<slug>/retouch.json --stage analyze
+# inspect out/work/analyze-mask-overlay.png + analyze-mask-zoom.png
+python3 templates/project/retouch.py --config projects/<slug>/retouch.json --stage pass2
+# inspect out/work/pass2-{telea,ns}-crop.png
+python3 templates/project/retouch.py --config projects/<slug>/retouch.json \
+  --stage finalize --variant pass2-telea
+```
+
+`pass1` dùng ngưỡng strict (blackhat 9 / diff 6), `pass2` dùng ngưỡng mềm hơn
+(blackhat 6 / diff 4) — chính là lesson từ session trước. `finalize` tự gọi `image_qc.py`;
+QC fail thì **không xuất file final**. Không cần viết lại 6 script cho mỗi ảnh.
+
 ---
 
 ## 4. GPU tier — dùng khi máy hỗ trợ
@@ -233,8 +252,10 @@ Xem **[`PROJECTS.md`](PROJECTS.md)** cho cấu trúc project. Job rời rạc d�
 tools/               # mọi dependency (gitignore)
 data/agent.db        # experiences / rules / preferences / runs / QC
 db/schema.sql        # schema
-scripts/memory.py    # CLI duy nhất để đọc/ghi DB
-templates/project/   # skeleton copy sang project mới
+scripts/memory.py    # CLI duy nhất để đọc/ghi DB (tự register project)
+scripts/ensure_tool.py   # tự cài tool thiếu (check máy trước)
+scripts/image_qc.py  # QC ảnh delta + halo
+templates/project/   # skeleton copy sang project mới (gồm retouch.py + retouch.example.json)
 projects/            # GITIGNORED — dữ liệu của user
 out/{work,final,review,receipts}/   # job không thuộc project
 ```
