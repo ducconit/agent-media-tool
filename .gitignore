@@ -19,6 +19,9 @@ tools/*.log
 
 # output tạm / cache DB
 out/work/
+# data/agent.db là bộ nhớ của MÁY/user (project, experience, path tuyệt đối) — không commit.
+# Clone mới chạy `python3 scripts/memory.py init-db` để tạo lại từ db/schema.sql
+data/agent.db
 data/*.db-wal
 data/*.db-shm
 
