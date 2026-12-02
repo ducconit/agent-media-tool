@@ -49,6 +49,8 @@ Luôn trả path file trong câu trả lời, kể cả khi browser đã mở.
 ## Portability
 
 Mọi script lấy `ROOT` từ `__file__`, mọi config dùng path tương đối hoặc `{{REPO_ROOT}}`.
+Studio chỉ sống trong repo: skills `.agents/skills/`, rules `rules/`, MCP `mcp/` + config sinh trong repo
+(không `--global`, không ghi `~/.claude` / `~/.config/opencode`).
 Không commit path máy/user. Tool thiếu tự cài vào `./tools` sau khi check máy (GPU tuỳ thiết bị).
 `projects/` gitignored — không bao giờ xoá dữ liệu user.
 

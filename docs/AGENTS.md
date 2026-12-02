@@ -15,6 +15,7 @@ This repo is a **harness studio**, not just a toolchain: `rules/` (short behavio
 - Default posture: **local-first, offline, free**. Never upload media, never spend cloud credits, never sign in to a vendor unless the user explicitly asks.
 - **CPU-first, GPU when available.** GPU tools (ComfyUI/FLUX/SD, WAN/LTX, Real-ESRGAN, GFPGAN, BiRefNet) are allowed when the device supports them. Detect GPU first; still local models only.
 - **All tools are installed under `./tools`.** Run `source tools/env.sh` (Windows: `. .\tools\env.ps1`) at session start. Never `pip install`/`npm install -g`/`sudo` globally. Missing tool → `python3 scripts/ensure_tool.py <name>` (auto-install; asks only for `needs_approval`). See `docs/INSTALL.md`.
+- **Studio scope = repo only.** Skills (`.agents/skills/`), rules, MCP config and memory live in this repo. Never write studio files into `~/.claude`, `~/.config/opencode`, `~/.agents` or any global harness config; `install_harness.py` and `mcp_config.py --out` refuse paths outside the repo on purpose.
 - `projects/` is **gitignored** user data. Never delete it; only add missing files when registering a project.
 - **Portability:** use repo-relative paths; scripts derive `ROOT` from `__file__`. Never hardcode `/home/...`, `/media/...` or a username — this repo is used on many machines by many users.
 - A `projects/<slug>` folder may exist without a DB row. `run start` / `experience add` auto-register it; `doctor` lists orphans and `doctor --fix` registers them. No need to read `PROJECTS.md` just to register.

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Sinh MCP config cho từng client từ mcp/servers.json — không hardcode path máy.
 
+PHẠM VI: chỉ trong repo này. MCP server của studio thuộc về repo — không sửa config global
+(`~/.config/opencode`, `~/.claude.json`, ...). `--out` bắt buộc nằm trong repo.
+
 Dùng:
   python3 scripts/mcp_config.py --client generic               # stdout JSON
-  python3 scripts/mcp_config.py --client opencode --out opencode.json
-  python3 scripts/mcp_config.py --client claude-code           # lệnh claude mcp add
+  python3 scripts/mcp_config.py --client opencode --out .opencode/opencode.json
+  python3 scripts/mcp_config.py --client claude-code           # in lệnh claude mcp add (chạy trong repo)
 """
 
 import argparse
@@ -52,6 +55,13 @@ def main():
 
     if args.out:
         path = Path(args.out).expanduser()
+        try:
+            path.resolve().relative_to(ROOT)
+        except ValueError:
+            raise SystemExit(
+                f"--out phải nằm trong repo ({ROOT}). Không ghi config MCP ra ngoài repo "
+                "— studio là phạm vi repo, không sửa config global của harness."
+            )
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(result + "\n", encoding="utf-8")
         print(json.dumps({"client": args.client, "out": str(path)}, ensure_ascii=False))

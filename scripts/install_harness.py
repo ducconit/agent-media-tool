@@ -7,13 +7,15 @@
 
 Sửa 1 skill là mọi harness thấy ngay, không cần cài lại, không có bản copy nào lệch nhau.
 
+PHẠM VI: chỉ trong repo này. Không ghi vào ~/.claude, ~/.config/opencode, ~/.agents —
+studio (skills/rules/mcp) thuộc về repo, mỗi repo tự cài cho harness của nó.
+
 Dùng:
   python3 scripts/install_harness.py --list        # liệt kê skill + description
-  python3 scripts/install_harness.py               # xem trước (dry-run)
+  python3 scripts/install_harness.py               # xem trước (mặc định dry-run)
   python3 scripts/install_harness.py --apply       # tạo symlink trong repo
   python3 scripts/install_harness.py --check       # kiểm tra link gãy/thiếu
   python3 scripts/install_harness.py --target claude-code --apply
-  python3 scripts/install_harness.py --global --apply   # ~/.agents/skills -> repo, ~/.claude/skills -> ~/.agents/skills
   python3 scripts/install_harness.py --mode copy --apply    # Windows: copy thay vì symlink
   python3 scripts/install_harness.py --force --apply        # thay symlink trỏ sai / dir chỉ chứa symlink cũ
 
@@ -29,13 +31,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / ".agents" / "skills"          # nguồn duy nhất
 
-# harness -> (project-local, global) — cả hai đều chỉ là symlink tới SRC
+# harness -> thư mục skill TRONG REPO (luôn là symlink tới SRC).
+# Không có target global: skills/rules/mcp nằm trong phạm vi repo.
 TARGETS = {
-    "opencode": (Path(".opencode/skills"), Path.home() / ".config/opencode/skills"),
-    "claude-code": (Path(".claude/skills"), Path.home() / ".claude/skills"),
-    "agents": (Path(".agents/skills"), Path.home() / ".agents/skills"),
+    "opencode": Path(".opencode/skills"),
+    "claude-code": Path(".claude/skills"),
+    "agents": Path(".agents/skills"),
 }
-HUB_GLOBAL = Path.home() / ".agents/skills"
 
 
 def parse_frontmatter(text):
@@ -132,31 +134,21 @@ def link_to(target_dir, src, apply, force, mode="symlink"):
             "path": str(target_dir), "to": rel}
 
 
-def check(use_global):
-    report = {"source": str(SRC), "problems": []}
+def check():
+    report = {"source": str(SRC), "scope": "repo", "problems": []}
     if not SRC.is_dir():
-        report["problems"].append({"what": "source", "path": str(SRC), "why": "thiếu .agents/skills"})
-    if use_global:
-        report["problems"] += [
-            {"what": "global-hub", "path": str(HUB_GLOBAL), "why": "chưa link"}
-        ] if not (HUB_GLOBAL.is_symlink() and HUB_GLOBAL.resolve() == SRC.resolve()) else []
-        for target in TARGETS:
-            dest = TARGETS[target][1]
-            ok = dest.is_symlink() and dest.resolve() == SRC.resolve()
-            if not ok:
-                report["problems"].append({"what": target, "path": str(dest),
-                                           "why": "chưa trỏ về .agents/skills"})
-    else:
-        for target in ("opencode", "claude-code"):
-            dest = ROOT / TARGETS[target][0]
-            ok = dest.is_symlink() and dest.resolve() == SRC.resolve()
-            if not ok:
-                report["problems"].append({"what": target, "path": str(dest),
-                                           "why": "chưa trỏ về .agents/skills"})
-        for skill in discover():
-            if not (SRC / skill["dir"].name / "SKILL.md").exists():
-                report["problems"].append({"what": "skill", "path": str(skill["dir"]),
-                                           "why": "thiếu SKILL.md"})
+        report["problems"].append({"what": "source", "path": str(SRC),
+                                   "why": "thiếu .agents/skills"})
+    for target in ("opencode", "claude-code"):
+        dest = ROOT / TARGETS[target]
+        ok = dest.is_symlink() and dest.resolve() == SRC.resolve()
+        if not ok:
+            report["problems"].append({"what": target, "path": str(dest),
+                                       "why": "chưa trỏ về .agents/skills"})
+    for skill in discover():
+        if not (skill["dir"] / "SKILL.md").exists():
+            report["problems"].append({"what": "skill", "path": str(skill["dir"]),
+                                       "why": "thiếu SKILL.md"})
     report["ok"] = not report["problems"]
     return report
 
@@ -165,8 +157,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--target", choices=tuple(TARGETS) + ("all",), default="all")
     parser.add_argument("--mode", choices=("symlink", "copy"), default="symlink")
-    parser.add_argument("--global", dest="use_global", action="store_true",
-                        help="Cài ở home (~/.agents/skills trỏ về repo, harness home trỏ về hub)")
     parser.add_argument("--apply", action="store_true", help="Thực sự ghi (mặc định dry-run)")
     parser.add_argument("--force", action="store_true",
                         help="Thay symlink trỏ sai / dir chỉ chứa symlink cũ của repo")
@@ -181,27 +171,18 @@ def main():
                                      for s in skills]}, ensure_ascii=False, indent=2))
         return
     if args.check:
-        print(json.dumps(check(args.use_global), ensure_ascii=False, indent=2))
+        print(json.dumps(check(), ensure_ascii=False, indent=2))
         return
 
-    report = {"apply": args.apply, "mode": args.mode, "source": str(SRC), "links": {}}
+    report = {"apply": args.apply, "mode": args.mode, "source": str(SRC),
+              "scope": "repo", "links": {}}
     targets = [t for t in TARGETS if t != "agents"]
     if args.target != "all":
         targets = [] if args.target == "agents" else [args.target]
 
-    if args.use_global:
-        report["links"]["global-hub"] = link_to(HUB_GLOBAL, SRC, args.apply, args.force,
-                                                args.mode)
-        source_for_home = HUB_GLOBAL
-    else:
-        source_for_home = SRC
-
     for target in targets:
-        if args.use_global and target not in TARGETS:
-            continue
-        dest = (TARGETS[target][1] if args.use_global else ROOT / TARGETS[target][0])
-        report["links"][target] = link_to(dest, source_for_home, args.apply, args.force,
-                                          args.mode)
+        report["links"][target] = link_to(ROOT / TARGETS[target], SRC, args.apply,
+                                          args.force, args.mode)
     report["mcp_hint"] = ("python3 scripts/mcp_config.py --client <opencode|claude-code|generic> "
                           "[--out <file>]")
     print(json.dumps(report, ensure_ascii=False, indent=2))

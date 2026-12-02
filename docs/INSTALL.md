@@ -289,14 +289,17 @@ python3 scripts/install_harness.py                  # xem trước (mặc địn
 python3 scripts/install_harness.py --apply          # tạo symlink trong repo
 python3 scripts/install_harness.py --check          # kiểm tra link gãy / thiếu
 python3 scripts/install_harness.py --target claude-code --apply
-python3 scripts/install_harness.py --global --apply # ~/.agents/skills -> repo, harness home -> hub
 ```
 
-| Target | Project-local (trỏ về `.agents/skills`) | `--global` |
-|---|---|---|
-| `opencode` | `.opencode/skills` | `~/.config/opencode/skills` |
-| `claude-code` | `.claude/skills` | `~/.claude/skills` |
-| `agents` | chính là nguồn | `~/.agents/skills` → repo (hub cho mọi harness) |
+**Phạm vi repo, không cài global.** Studio (skills / rules / MCP) thuộc về repo này; script
+không có tuỳ chọn `--global` và `mcp_config.py --out` bắt buộc nằm trong repo. Repo khác muốn
+dùng thì clone/copy rồi chạy `--apply` cho chính repo đó.
+
+| Target | Thư mục (trong repo) |
+|---|---|
+| `opencode` | `.opencode/skills` → `.agents/skills` |
+| `claude-code` | `.claude/skills` → `.agents/skills` |
+| `agents` | chính là nguồn (`.agents/skills`) |
 
 - `--mode copy` cho máy không theo symlink (Windows): copy thật vào thư mục harness; sửa skill thì
   chạy lại lệnh.
@@ -305,11 +308,12 @@ python3 scripts/install_harness.py --global --apply # ~/.agents/skills -> repo, 
   không xoá.
 - Sau khi harness thêm/bớt skill: `--check` trả `ok: false` khi link gãy.
 
-MCP: sinh config rồi trỏ harness vào file đó (không ghi vào config toàn cục của user).
+MCP: sinh config **trong repo** rồi trỏ harness vào file đó — không sửa config global.
 
 ```bash
 python3 scripts/mcp_config.py --client opencode      # stdout JSON
-python3 scripts/mcp_config.py --client claude-code   # lệnh `claude mcp add ...`
+python3 scripts/mcp_config.py --client opencode --out .opencode/opencode.json
+python3 scripts/mcp_config.py --client claude-code   # in lệnh `claude mcp add ...` (chạy trong repo)
 ```
 
 `.agents/*` (trừ `.agents/skills/`), `.opencode/`, `.claude/` đã gitignore — symlink là cấu hình
